@@ -13,11 +13,11 @@ function SiteHeader() {
           Inicio
         </a>
         <a
-          className={active === 'perfil' ? 'active' : ''}
-          href="#perfil"
-          onClick={() => setActive('perfil')}
+          className={active === 'sobre-mi' ? 'active' : ''}
+          href="#sobre-mi"
+          onClick={() => setActive('sobre-mi')}
         >
-          Perfil
+          Sobre mi
         </a>
         <a
           className={active === 'contacto' ? 'active' : ''}

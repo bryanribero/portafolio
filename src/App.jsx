@@ -1,5 +1,6 @@
 import { profile } from './data/profile.js'
 import IntroSection from './components/IntroSection.jsx'
+import AboutSection from './components/AboutSection.jsx'
 import ProfileCard from './components/ProfileCard.jsx'
 import SiteFooter from './components/SiteFooter.jsx'
 import SiteHeader from './components/SiteHeader.jsx'
@@ -9,9 +10,12 @@ function App() {
   return (
     <div className="site-shell">
       <SiteHeader />
-      <main id="presentacion" className="intro-layout">
-        <IntroSection profile={profile} />
-        <ProfileCard profile={profile} />
+      <main>
+        <section id="presentacion" className="intro-layout">
+          <IntroSection profile={profile} />
+          <ProfileCard profile={profile} />
+        </section>
+        <AboutSection profile={profile} />
       </main>
       <SiteFooter name={profile.name} />
     </div>
