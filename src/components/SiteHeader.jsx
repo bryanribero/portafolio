@@ -4,6 +4,8 @@ const navigationItems = [
   { id: 'presentacion', label: 'Inicio' },
   { id: 'sobre-mi', label: 'Sobre mí' },
   { id: 'skills', label: 'Habilidades' },
+  { id: 'proyectos', label: 'Proyectos' },
+  { id: 'certificaciones', label: 'Certificaciones' },
 ];
 
 function SiteHeader() {
@@ -29,13 +31,17 @@ function SiteHeader() {
       const navBottom = navRef.current?.getBoundingClientRect().bottom ?? 0;
       // Una línea de activación al centro también contempla secciones más cortas que la pantalla.
       const activationPoint = Math.max(navBottom + 12, window.innerHeight * 0.45);
-      let currentId = sections[0].id;
-
-      sections.forEach(({ id, element }) => {
-        if (element.getBoundingClientRect().top <= activationPoint) {
-          currentId = id;
-        }
-      });
+      const sectionRects = sections.map(({ id, element }) => ({
+        id,
+        rect: element.getBoundingClientRect(),
+      }));
+      const sectionAtActivationPoint = [...sectionRects]
+        .reverse()
+        .find(({ rect }) => rect.top <= activationPoint && rect.bottom > activationPoint);
+      const previousSection = [...sectionRects]
+        .reverse()
+        .find(({ rect }) => rect.top <= activationPoint);
+      let currentId = (sectionAtActivationPoint ?? previousSection ?? sectionRects[0]).id;
 
       const isAtPageBottom =
         document.documentElement.scrollHeight > window.innerHeight + 2 &&
@@ -60,14 +66,19 @@ function SiteHeader() {
     };
 
     updateActiveSection();
+    const sectionResizeObserver = new ResizeObserver(scheduleUpdate);
+    sections.forEach(({ element }) => sectionResizeObserver.observe(element));
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
     window.addEventListener('resize', scheduleUpdate);
+    window.addEventListener('load', scheduleUpdate);
     window.addEventListener('hashchange', activateHash);
 
     return () => {
       window.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('load', scheduleUpdate);
       window.removeEventListener('hashchange', activateHash);
+      sectionResizeObserver.disconnect();
       if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
     };
   }, []);

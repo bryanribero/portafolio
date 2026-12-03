@@ -2,6 +2,8 @@ import { profile } from './data/profile.js'
 import IntroSection from './components/IntroSection.jsx'
 import AboutSection from './components/AboutSection.jsx'
 import SkillsSection from './components/SkillsSection.jsx'
+import ProjectsSection from './components/ProjectsSection.jsx'
+import CertificationsSection from './components/CertificationsSection.jsx'
 import ProfileCard from './components/ProfileCard.jsx'
 import SiteFooter from './components/SiteFooter.jsx'
 import SiteHeader from './components/SiteHeader.jsx'
@@ -18,6 +20,8 @@ function App() {
         </section>
         <AboutSection profile={profile} />
         <SkillsSection />
+        <ProjectsSection />
+        <CertificationsSection />
       </main>
       <SiteFooter name={profile.name} />
     </div>
