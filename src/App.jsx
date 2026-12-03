@@ -1,6 +1,7 @@
 import { profile } from './data/profile.js'
 import IntroSection from './components/IntroSection.jsx'
 import AboutSection from './components/AboutSection.jsx'
+import SkillsSection from './components/SkillsSection.jsx'
 import ProfileCard from './components/ProfileCard.jsx'
 import SiteFooter from './components/SiteFooter.jsx'
 import SiteHeader from './components/SiteHeader.jsx'
@@ -16,6 +17,7 @@ function App() {
           <ProfileCard profile={profile} />
         </section>
         <AboutSection profile={profile} />
+        <SkillsSection />
       </main>
       <SiteFooter name={profile.name} />
     </div>
