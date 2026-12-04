@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { profile } from '../data/profile.js';
 import useScrollReveal from '../hooks/useScrollReveal.js';
 
-const endpoint = `https://formsubmit.co/ajax/${import.meta.env.CODE_FORM}`;
+const formRecipient = import.meta.env.VITE_CODE_FORM;
+const endpoint = formRecipient
+  ? `https://formsubmit.co/ajax/${formRecipient}`
+  : '';
 
 function ContactIcon({ name }) {
   const paths = {
@@ -42,17 +45,25 @@ function ContactIcon({ name }) {
 
 function ContactSection() {
   const [status, setStatus] = useState('idle');
+  const [errorMessage, setErrorMessage] = useState('');
   const sectionRef = useScrollReveal();
 
   async function handleSubmit(event) {
     event.preventDefault();
     setStatus('sending');
+    setErrorMessage('');
     const form = event.currentTarget;
     const formData = new FormData(form);
     const payload = Object.fromEntries(formData.entries());
     payload._subject = payload.subject;
+    let pendingNoticeTimer;
 
     try {
+      if (!endpoint) {
+        throw new Error('Falta configurar VITE_CODE_FORM.');
+      }
+
+      pendingNoticeTimer = window.setTimeout(() => setStatus('waiting'), 5000);
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
@@ -71,8 +82,15 @@ function ContactSection() {
       }
       form.reset();
       setStatus('success');
-    } catch {
+    } catch (error) {
       setStatus('error');
+      setErrorMessage(
+        error.message === 'Failed to fetch'
+          ? 'No se pudo conectar con FormSubmit. Revisá tu conexión o probá de nuevo.'
+          : error.message
+      );
+    } finally {
+      window.clearTimeout(pendingNoticeTimer);
     }
   }
 
@@ -166,21 +184,25 @@ function ContactSection() {
           <button
             className="contact-submit"
             type="submit"
-            disabled={status === 'sending'}
+            disabled={status === 'sending' || status === 'waiting'}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />
             </svg>
-            {status === 'sending' ? 'Enviando...' : 'Enviar mensaje'}
+            {status === 'sending' || status === 'waiting'
+              ? 'Enviando...'
+              : 'Enviar mensaje'}
           </button>
           <p
             className={`contact-status contact-status-${status}`}
             role="status"
             aria-live="polite"
           >
-            {status === 'success' && '¡Gracias! Tu mensaje fue enviado.'}
-            {status === 'error' &&
-              'No se pudo enviar el mensaje. Probá de nuevo o escribime por correo.'}
+            {status === 'success' &&
+              '¡Gracias! Tu mensaje fue enviado correctamente.'}
+            {status === 'waiting' &&
+              'El servicio todavía está procesando tu mensaje. No lo envíes de nuevo para evitar duplicados.'}
+            {status === 'error' && errorMessage}
           </p>
         </form>
       </div>
