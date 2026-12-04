@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.1.0](https://github.com/bryanribero/portafolio/compare/v1.0.0...v1.1.0) (2026-12-04)
+
+
+### Features
+
+* cambio menor en el titulo ([c6c9053](https://github.com/bryanribero/portafolio/commit/c6c90535c45fac764508a062262ed9c7de709915))
+
+
+### Bug Fixes
+
+* ajuste en la variable de entorno ([bd33ea9](https://github.com/bryanribero/portafolio/commit/bd33ea9289886f1569406b70e28122f384d5d97a))
+* arreglo de un problema que no enviaba el formulario de contacto ([fd4b3f1](https://github.com/bryanribero/portafolio/commit/fd4b3f1e1f3467c61d00afb9a41edafcfd053288))
+* Uso de otra api para el envio del formulario ([52fb283](https://github.com/bryanribero/portafolio/commit/52fb283c83bf02f75e52d2476ae82717a64535e8))
+
 ## 1.0.0 (2026-12-04)
 
 
