@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { profile } from '../data/profile.js';
 import useScrollReveal from '../hooks/useScrollReveal.js';
 
-const formRecipient = import.meta.env.VITE_CODE_FORM;
-const endpoint = formRecipient
-  ? `https://formsubmit.co/ajax/${formRecipient}`
-  : '';
+const emailJsEndpoint = 'https://api.emailjs.com/api/v1.0/email/send';
+const emailJsServiceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+const emailJsTemplateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+const emailJsPublicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
 function ContactIcon({ name }) {
   const paths = {
@@ -55,30 +55,36 @@ function ContactSection() {
     const form = event.currentTarget;
     const formData = new FormData(form);
     const payload = Object.fromEntries(formData.entries());
-    payload._subject = payload.subject;
     let pendingNoticeTimer;
 
     try {
-      if (!endpoint) {
-        throw new Error('Falta configurar VITE_CODE_FORM.');
+      if (!emailJsServiceId || !emailJsTemplateId || !emailJsPublicKey) {
+        throw new Error(
+          'Falta configurar EmailJS. Revisá las variables VITE_EMAILJS_*.'
+        );
       }
 
       pendingNoticeTimer = window.setTimeout(() => setStatus('waiting'), 5000);
-      const response = await fetch(endpoint, {
+      const response = await fetch(emailJsEndpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Accept: 'application/json',
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          service_id: emailJsServiceId,
+          template_id: emailJsTemplateId,
+          user_id: emailJsPublicKey,
+          template_params: {
+            subject: payload.subject,
+            message: payload.message,
+          },
+        }),
       });
-      const result = await response.json();
-      if (
-        !response.ok ||
-        result.success === 'false' ||
-        result.success === false
-      ) {
-        throw new Error(result.message || 'No se pudo enviar el mensaje.');
+      const responseText = await response.text();
+      if (!response.ok) {
+        throw new Error(
+          responseText || 'EmailJS no pudo enviar el mensaje. Probá de nuevo.'
+        );
       }
       form.reset();
       setStatus('success');
@@ -86,7 +92,7 @@ function ContactSection() {
       setStatus('error');
       setErrorMessage(
         error.message === 'Failed to fetch'
-          ? 'No se pudo conectar con FormSubmit. Revisá tu conexión o probá de nuevo.'
+          ? 'No se pudo conectar con EmailJS. Revisá tu conexión o probá de nuevo.'
           : error.message
       );
     } finally {
