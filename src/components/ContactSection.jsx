@@ -2,9 +2,7 @@ import { useState } from 'react';
 import { profile } from '../data/profile.js';
 import useScrollReveal from '../hooks/useScrollReveal.js';
 
-const endpoint =
-  import.meta.env.VITE_CONTACT_ENDPOINT ||
-  `https://formsubmit.co/ajax/${import.meta.env.CODE_FORM}`;
+const endpoint = `https://formsubmit.co/ajax/${import.meta.env.CODE_FORM}`;
 
 function ContactIcon({ name }) {
   const paths = {
@@ -161,7 +159,8 @@ function ContactSection() {
               required
             />
             <p className="contact-hint">
-              Incluí en tu mensaje un correo o medio de contacto para que pueda responderte.
+              Incluí en tu mensaje un correo o medio de contacto para que pueda
+              responderte.
             </p>
           </div>
           <button
