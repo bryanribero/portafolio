@@ -6,6 +6,7 @@ const navigationItems = [
   { id: 'skills', label: 'Habilidades' },
   { id: 'proyectos', label: 'Proyectos' },
   { id: 'certificaciones', label: 'Certificaciones' },
+  { id: 'contacto', label: 'Contacto' },
 ];
 
 function SiteHeader() {
